@@ -1,0 +1,19 @@
+[Unit]
+Description=BingX Telegram Poster Bot and WebApp
+Wants=network-online.target
+After=network-online.target nginx.service
+
+[Service]
+Type=simple
+User=casebot
+Group=casebot
+WorkingDirectory=/var/www/bingx-local
+Environment=NODE_ENV=production
+ExecStart=/usr/bin/npm run dev
+Restart=always
+RestartSec=5
+TimeoutStopSec=45
+KillMode=control-group
+
+[Install]
+WantedBy=multi-user.target

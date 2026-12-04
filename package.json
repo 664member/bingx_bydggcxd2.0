@@ -1,0 +1,26 @@
+{
+  "name": "bingx-local",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "render": "node scripts/replay-fully-offline-v2.js",
+    "render:headed": "node scripts/replay-fully-offline-v2.js --headed",
+    "record": "node scripts/record-demo.js",
+    "fixtures": "node scripts/extract-fixtures.js",
+    "fonts": "node scripts/fetch-fonts.js",
+    "backgrounds": "node scripts/fetch-backgrounds.js",
+    "bot": "node bot/index.js",
+    "bot:check": "node bot/index.js --check",
+    "webapp": "node webapp/server.js",
+    "dev": "node scripts/start-local.js",
+    "test": "node scripts/self-test.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "playwright": "^1.65.1"
+  }
+}

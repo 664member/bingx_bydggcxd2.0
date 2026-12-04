@@ -1,0 +1,5 @@
+{
+  "token": "PASTE_TELEGRAM_BOT_TOKEN_HERE",
+  "ownerId": 123456789,
+  "initialAdmins": [123456789]
+}

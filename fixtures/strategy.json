@@ -1,0 +1,45 @@
+{
+  "err": {
+    "code": 0,
+    "msg": "",
+    "msgDebug": ""
+  },
+  "code": 0,
+  "msg": "",
+  "data": {
+    "strategy": {
+      "userId": 1644992333224956000,
+      "symbol": "BTC-USDT",
+      "accountMode": "Isolated",
+      "longLeverage": 1,
+      "shortLeverage": 1,
+      "maxLongLeverage": 150,
+      "maxShortLeverage": 150,
+      "riskLongLeverage": 30,
+      "riskShortLeverage": 30,
+      "maxLeverageLongPositionValue": 1800000000,
+      "maxLeverageShortPositionValue": 1800000000,
+      "maxSymbolLongPositionValue": 1800000000,
+      "maxSymbolShortPositionValue": 1800000000,
+      "longPositionValue": 992.6671469000001,
+      "shortPositionValue": 0,
+      "hasOtherSymbolCrossPositionOrOrder": false,
+      "onlyOnePosition": false,
+      "isLimitLeverage": false,
+      "subAccountMode": 0,
+      "supportLeverageConsistent": ""
+    },
+    "noncryptoRestricted": {
+      "restricted": false,
+      "afterLongOpenMinutes": 0,
+      "beforeLongCloseMinutes": 0,
+      "beforeCloseMinutes": 0,
+      "maxLeverage": 0
+    },
+    "leverageThresholdRestricted": {
+      "restricted": false,
+      "threshold": 0,
+      "message": ""
+    }
+  }
+}

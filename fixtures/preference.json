@@ -1,0 +1,205 @@
+{
+  "code": 0,
+  "msg": "",
+  "retryable": 0,
+  "data": {
+    "configs": [
+      {
+        "configType": "TRADE_MODE",
+        "configValue": "coin"
+      },
+      {
+        "configType": "TRIGGER_MODE_PL",
+        "configValue": "advanced"
+      },
+      {
+        "configType": "ORDER_CONFIRM_OPEN",
+        "configValue": "true"
+      },
+      {
+        "configType": "ORDER_CONFIRM_CLOSE",
+        "configValue": "true"
+      },
+      {
+        "configType": "SWAP_ENABLE_ORDERREVERSECONFIRM",
+        "configValue": "true"
+      },
+      {
+        "configType": "SWAP_ENABLE_ORDERCANCELCONFIRM",
+        "configValue": "true"
+      },
+      {
+        "configType": "SWAP_ENABLE_ORDERUPDATECONFIRM",
+        "configValue": "true"
+      },
+      {
+        "configType": "SWAP_ENABLE_ORDERTPSLCONFIRM",
+        "configValue": "true"
+      },
+      {
+        "configType": "SWAP_ENABLE_CHARTTRADECONFIRM",
+        "configValue": "true"
+      },
+      {
+        "configType": "ORDER_PATTERN",
+        "configValue": "pro"
+      },
+      {
+        "configType": "ORDER_MODE",
+        "configValue": "qty"
+      },
+      {
+        "configType": "PRICE_PROTECT",
+        "configValue": "off"
+      },
+      {
+        "configType": "ST_PRICE_TYPE",
+        "configValue": "TradePrice"
+      },
+      {
+        "configType": "TP_PRICE_TYPE",
+        "configValue": "TradePrice"
+      },
+      {
+        "configType": "TRIGGER_ORDER_PRICE_TYPE",
+        "configValue": "TradePrice"
+      },
+      {
+        "configType": "TRAILING_STOP_PRICE_TYPE",
+        "configValue": "TradePrice"
+      },
+      {
+        "configType": "TRAILING_TRIGGER_PRICE_TYPE",
+        "configValue": "TradePrice"
+      },
+      {
+        "configType": "OPEN_POSITION_SWITCH_TYPE",
+        "configValue": ""
+      },
+      {
+        "configType": "OPEN_POSITION_SIDE_TYPE",
+        "configValue": ""
+      },
+      {
+        "configType": "OPEN_POSITION_ST_RATE_TYPE",
+        "configValue": ""
+      },
+      {
+        "configType": "OPEN_POSITION_TP_RATE_TYPE",
+        "configValue": ""
+      },
+      {
+        "configType": "OPEN_POSITION_ENSURE_ST_TYPE",
+        "configValue": ""
+      },
+      {
+        "configType": "OPEN_POSITION_ENSURE_TP_TYPE",
+        "configValue": ""
+      },
+      {
+        "configType": "UNREALIZED_PRICE_MODE",
+        "configValue": "TradePrice"
+      },
+      {
+        "configType": "MARGIN_MODE",
+        "configValue": "single"
+      },
+      {
+        "configType": "AUTO_TRIGGER_CLOSE_TP_RATE_TYPE",
+        "configValue": ""
+      },
+      {
+        "configType": "AUTO_TRIGGER_CLOSE_ST_RATE_TYPE",
+        "configValue": ""
+      },
+      {
+        "configType": "AUTO_TRIGGER_CLOSE_ENSURE_TYPE",
+        "configValue": ""
+      },
+      {
+        "configType": "AUTO_TRIGGER_CLOSE_PRICE_SOURCE_TYPE",
+        "configValue": ""
+      },
+      {
+        "configType": "POSITION_SORT_RULE",
+        "configValue": ""
+      },
+      {
+        "configType": "HIGH_FUNDING_RATE_BIT",
+        "configValue": "true"
+      },
+      {
+        "configType": "HIGH_FUNDING_RATE_RATIO",
+        "configValue": "0.25"
+      },
+      {
+        "configType": "SWAP_ENABLE_NOTIFY_QUICKCLOSE",
+        "configValue": "true"
+      },
+      {
+        "configType": "ONLY_ONE_POSITION",
+        "configValue": "false"
+      },
+      {
+        "configType": "COMMON_ENABLE_LEVERAGE_CONSISTENT",
+        "configValue": "false"
+      },
+      {
+        "configType": "COMMON_ENABLE_SHOW_LIQPRICE",
+        "configValue": "false"
+      },
+      {
+        "configType": "COMMON_ENABLE_DRAWING_SYNC",
+        "configValue": "false"
+      },
+      {
+        "configType": "COMMON_ENABLE_MAXSLIPPAGE",
+        "configValue": "false"
+      },
+      {
+        "configType": "COMMON_ENABLE_CLOSE_MAXSLIPPAGE",
+        "configValue": "true"
+      },
+      {
+        "configType": "COMMON_JSON_OPEN_MAXSLIPPAGE",
+        "configValue": ""
+      },
+      {
+        "configType": "COMMON_JSON_CLOSE_MAXSLIPPAGE",
+        "configValue": ""
+      },
+      {
+        "configType": "COMMON_ENABLE_ORDERCHASECONFIRM",
+        "configValue": "true"
+      },
+      {
+        "configType": "COMMON_NONCRYPTO_TRADEMODE",
+        "configValue": ""
+      },
+      {
+        "configType": "COMMON_ENABLE_MARKET_NOFILL_NOTIFY",
+        "configValue": "true"
+      },
+      {
+        "configType": "TWAP_MAX_LIFECYCLE_HOUR",
+        "configValue": "24"
+      },
+      {
+        "configType": "ADJUSTMENT_COEFFICIENT",
+        "configValue": "0.98"
+      },
+      {
+        "configType": "CHASE_LIMIT_EXECUTION_CYCLE",
+        "configValue": "1"
+      },
+      {
+        "configType": "forexPreCloseTimeMinute",
+        "configValue": "60"
+      },
+      {
+        "configType": "SWAP_DEGRADATION_POPUP",
+        "configValue": "false"
+      }
+    ]
+  }
+}

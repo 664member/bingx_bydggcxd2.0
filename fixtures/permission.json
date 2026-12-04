@@ -1,0 +1,286 @@
+{
+  "code": 0,
+  "timestamp": 1796072706879,
+  "data": [
+    {
+      "feature": "user:coupon",
+      "enable": true
+    },
+    {
+      "feature": "user:isolatedSubAccountMode",
+      "enable": true
+    },
+    {
+      "feature": "invite:myInviter",
+      "enable": true
+    },
+    {
+      "feature": "spot:launchpad",
+      "enable": true,
+      "title": "Launchpad",
+      "remark": "Получайте новые криптовалюты на BingX"
+    },
+    {
+      "feature": "trade:perpetual_contract",
+      "enable": true
+    },
+    {
+      "feature": "trade:perpetual_contract:cswap",
+      "enable": true
+    },
+    {
+      "feature": "trade:mt5",
+      "enable": true
+    },
+    {
+      "feature": "asset:chainRecharge",
+      "enable": true
+    },
+    {
+      "feature": "spot:launchpool",
+      "enable": true,
+      "title": "Launchpool",
+      "remark": "Зарабатывайте без издержек, вносите в стейкинг и выводите средства в любое время"
+    },
+    {
+      "feature": "asset:fiat:rapidBuy",
+      "enable": true
+    },
+    {
+      "feature": "asset:fiat:p2p",
+      "enable": true
+    },
+    {
+      "feature": "user:kyc",
+      "enable": true
+    },
+    {
+      "feature": "spot:chainspot",
+      "enable": true,
+      "title": "ChainSpot",
+      "remark": "Одно нажатие, все сети"
+    },
+    {
+      "feature": "asset:assetRecovery",
+      "enable": false
+    },
+    {
+      "feature": "welfare:rewardsAirdrop",
+      "enable": true,
+      "title": "Airdrop Bonanza",
+      "remark": "Карнавал новых листингов и эйрдропов"
+    },
+    {
+      "feature": "trade:spot",
+      "enable": true
+    },
+    {
+      "feature": "brazilWorldcupCopyTrade0618",
+      "enable": false
+    },
+    {
+      "feature": "user:positionMarginMigrationGuide",
+      "enable": false
+    },
+    {
+      "feature": "asset:fiat:bankRecharge",
+      "enable": false
+    },
+    {
+      "feature": "user:storeEvents",
+      "enable": false
+    },
+    {
+      "feature": "trade:grid",
+      "enable": true
+    },
+    {
+      "feature": "user:noCryptoSupportUnion",
+      "enable": true
+    },
+    {
+      "feature": "wealth:display",
+      "enable": true
+    },
+    {
+      "feature": "user:security:advance:phishing",
+      "enable": true
+    },
+    {
+      "feature": "user:sltpNew",
+      "enable": true
+    },
+    {
+      "feature": "user:web_perp_update",
+      "enable": false
+    },
+    {
+      "feature": "help:officialSiteVerify",
+      "enable": true
+    },
+    {
+      "feature": "asset:fiat:record",
+      "enable": true
+    },
+    {
+      "feature": "spot:prelaunchpool",
+      "enable": true,
+      "title": "Xpool",
+      "remark": "Застейкайте крипту и получайте баллы для монет в тренде"
+    },
+    {
+      "feature": "user:noCryptoSupportCross",
+      "enable": true
+    },
+    {
+      "feature": "asset:transfer",
+      "enable": true
+    },
+    {
+      "feature": "user:botsNlStrategy",
+      "enable": true,
+      "title": "AI Strategy Lab",
+      "remark": "Создавайте, бэктестируйте и оптимизируйте торговую стратегию с помощью всего одного предложения."
+    },
+    {
+      "feature": "user:assets:snapshot",
+      "enable": true
+    },
+    {
+      "feature": "user:security",
+      "enable": true
+    },
+    {
+      "feature": "user:security:email",
+      "enable": true
+    },
+    {
+      "feature": "user:security:payPwd",
+      "enable": true
+    },
+    {
+      "feature": "user:security:phone",
+      "enable": true
+    },
+    {
+      "feature": "user:security:googleCode",
+      "enable": true
+    },
+    {
+      "feature": "user:security:password",
+      "enable": true
+    },
+    {
+      "feature": "user:copyTradeSwapV3Gray",
+      "enable": true
+    },
+    {
+      "feature": "trade:stand_contract",
+      "enable": true
+    },
+    {
+      "feature": "user:gridSwapV2Gray",
+      "enable": true
+    },
+    {
+      "feature": "user:copyTradeSwapSubAccountGray",
+      "enable": true
+    },
+    {
+      "feature": "user:rewardHub",
+      "enable": true
+    },
+    {
+      "feature": "spot:recurringBuy",
+      "enable": true,
+      "title": "Повторяющаяся покупка",
+      "remark": "Спокойно наращивайте свои цифровые активы"
+    },
+    {
+      "feature": "spot:listingFastTrack",
+      "enable": true,
+      "title": "Ускоренный листинг",
+      "remark": "Ускоряйтесь, выделяйтесь."
+    },
+    {
+      "feature": "asset:convert",
+      "enable": true
+    },
+    {
+      "feature": "user:copyTradeNlStrategy",
+      "enable": true,
+      "title": "Рекомендуемые ИИ-стратегии",
+      "remark": "Умные стратегии, проверенные бэктестом и реальной торговлей"
+    },
+    {
+      "feature": "user:partnerCenter",
+      "enable": false
+    },
+    {
+      "feature": "user:unionMargin",
+      "enable": true
+    },
+    {
+      "feature": "user:subAccount",
+      "enable": true
+    },
+    {
+      "feature": "user:subAccount:manage",
+      "enable": true
+    },
+    {
+      "feature": "user:subAccount:manage:chainRecharge",
+      "enable": false
+    },
+    {
+      "feature": "user:openApi",
+      "enable": true
+    },
+    {
+      "feature": "spot:bingxShards",
+      "enable": true,
+      "title": "Шарды",
+      "remark": "Каждая сделка отрабатывает"
+    },
+    {
+      "feature": "user:unionMarginisolated",
+      "enable": true
+    },
+    {
+      "feature": "homePage:activityEntryV3",
+      "enable": true
+    },
+    {
+      "feature": "trade:copyTrade",
+      "enable": true
+    },
+    {
+      "feature": "asset:redpack",
+      "enable": true
+    },
+    {
+      "feature": "user:assets:martin",
+      "enable": true
+    },
+    {
+      "feature": "user:security:change",
+      "enable": true
+    },
+    {
+      "feature": "user:ai:entry",
+      "enable": true
+    },
+    {
+      "feature": "spot:preMarket",
+      "enable": true
+    },
+    {
+      "feature": "user:invite",
+      "enable": true
+    },
+    {
+      "feature": "asset:withdraw",
+      "enable": true
+    }
+  ]
+}

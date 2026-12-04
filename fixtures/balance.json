@@ -1,0 +1,17 @@
+{
+  "code": 0,
+  "timestamp": 1796072970661,
+  "data": {
+    "assetAvailable": 0,
+    "contractAvailable": 100000,
+    "swapAvailable": 99004.37466611,
+    "cswapAvailable": 0,
+    "mt5Available": 0,
+    "assetName": "VST",
+    "contractTrialFund": 0,
+    "swapTrialFund": 0,
+    "spotAvailable": 0,
+    "eventContractAvailable": 0,
+    "cfdAvailable": 0
+  }
+}

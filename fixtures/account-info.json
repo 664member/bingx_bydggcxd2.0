@@ -1,0 +1,79 @@
+{
+  "code": 0,
+  "msg": "",
+  "retryable": 0,
+  "data": {
+    "accountSummary": {
+      "currency": "USD",
+      "latestUnrealisedPnl": null,
+      "markUnrealisedPnl": null,
+      "positionCount": null
+    },
+    "accounts": [
+      {
+        "userId": "1644992333224955907",
+        "currency": "VST",
+        "balance": "99999.4162",
+        "equity": "99996.9556",
+        "unrealisedPNL": "-2.4606",
+        "availableMargin": "99004.3746",
+        "availablePositionMargin": "99004.3746",
+        "usedMargin": "995.0416",
+        "freezedMargin": "0.0000",
+        "actualBalance": "99999.41626677869",
+        "actualEquity": "99996.95564367868",
+        "actualUnrealisedPNL": "-2.4606231000001566",
+        "actualAvailableMargin": "99004.37466611499",
+        "actualAvailablePositionMargin": "99004.37466611499",
+        "actualUsedMargin": "995.041600663691",
+        "actualFreezedMargin": "0",
+        "trialFund": {
+          "amount": "0",
+          "leftAmount": "0",
+          "expiredTime": "",
+          "ratio": ""
+        },
+        "totalTrialFundBalance": "0",
+        "trialFundDetails": [],
+        "availableFinancialMargin": "0.0000",
+        "usdIndexPrice": "",
+        "guaranteeRatio": "",
+        "stakeRatio": "",
+        "isolatedOrderMargin": "",
+        "isolatedPosMargin": ""
+      }
+    ],
+    "symbolAccount": {
+      "userId": "1644992333224955907",
+      "symbol": "BTC-USDT",
+      "currency": "VST",
+      "availableLongVolume": "1.6846",
+      "availableShortVolume": "1.6846",
+      "availableLongValue": "98954.8972",
+      "availableShortValue": "98954.8972",
+      "currentLongVolume": "0.0169",
+      "currentShortVolume": "0.0000",
+      "availableMargin": "0.0000",
+      "accBidOpenVolume": "0.0000",
+      "accBidCloseVolume": "0.0000",
+      "accAskOpenVolume": "0.0000",
+      "accAskCloseVolume": "0.0000",
+      "maxPositionValue": "0.0000",
+      "orderIDOpenVolume": "0.0000",
+      "orderIDCloseVolume": "0.0000",
+      "accBidOpenValue": "0.0000",
+      "accAskOpenValue": "0.0000",
+      "orderIDMargin": "0.0000",
+      "maxPositionLongVal": "1799999007.3328",
+      "maxPositionShortVal": "1800000000.0000",
+      "maxPositionLongValV2": "1800000000.0000",
+      "maxPositionShortValV2": "1800000000.0000",
+      "longFreezeValue": "0.0000",
+      "shortFreezeValue": "0.0000",
+      "fip": "1.0000000000",
+      "marketStatus": "open",
+      "contractSubType": ""
+    },
+    "stakingAccounts": null
+  }
+}

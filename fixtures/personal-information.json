@@ -1,0 +1,20 @@
+{
+  "code": 0,
+  "timestamp": 1796072968376,
+  "data": {
+    "avatarFile": {
+      "url": "https://static-app.bb-os.com/avatar/20230901/avatar_3.png"
+    },
+    "nickName": "",
+    "sex": 0,
+    "brief": "",
+    "briefByUser": false,
+    "location": "",
+    "signRiskAgreement": false,
+    "contractCrossModeRiskAgreement": false,
+    "mobile": "",
+    "email": "mo***6@gmail.com",
+    "shortUid": 39944261,
+    "socialFeedComment": true
+  }
+}
