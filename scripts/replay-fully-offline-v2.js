@@ -184,12 +184,17 @@ function pageEvaluate(position, background, options) {
         setText('.order-share-poster__side', position.sideText);
         setText('.order-share-poster__trade-info span:nth-of-type(2)', position.leverage);
         setText('.order-share-poster__trade-info span:nth-child(5)', position.statusText);
+        const priceLabels = position.language === 'en'
+            ? ['Entry price', 'Last price', 'Holding duration']
+            : ['Цена входа', 'Последняя цена', 'Длительность удержания'];
+        root.querySelectorAll('.order-share-poster__prices > div dt').forEach((el, index) => {
+            if (priceLabels[index]) el.textContent = priceLabels[index];
+        });
+        setText(
+            '.order-share-poster__referral > div > span',
+            position.language === 'en' ? 'Referral code' : 'Реферальный код',
+        );
         if (position.language === 'en') {
-            const labels = ['Entry price', 'Last price', 'Holding duration'];
-            root.querySelectorAll('.order-share-poster__prices > div dt').forEach((el, index) => {
-                if (labels[index]) el.textContent = labels[index];
-            });
-            setText('.order-share-poster__referral > div > span', 'Referral code');
             setText('.order-share-poster__symbol-main span', position.typeLabel || 'Perp');
             setText('.order-share-poster__trade-info span:nth-child(5)', position.statusText || 'Active');
             setText('.order-share-poster__side', position.side === 'long' ? 'Long' : 'Short');
@@ -251,6 +256,9 @@ function pageEvaluate(position, background, options) {
             roi: root.querySelector('.order-share-poster__roi bdi')?.textContent,
             pnl: root.querySelector('.order-share-poster__pnl-value bdi')?.textContent,
             asset: root.querySelector('.order-share-poster__pnl-main > span')?.textContent,
+            priceLabels: [...root.querySelectorAll('.order-share-poster__prices > div dt')]
+                .map((el) => el.textContent).join('|'),
+            referralLabel: root.querySelector('.order-share-poster__referral > div > span')?.textContent,
             priceCount: root.querySelectorAll('.order-share-poster__prices > div').length,
             classes: article.className,
             backgroundLoaded: bg ? bg.complete && bg.naturalWidth > 0 : null,
@@ -284,6 +292,9 @@ function readPosterState() {
         email: root.querySelector('.order-share-poster__user-meta strong')?.textContent ?? null,
         time: root.querySelector('.order-share-poster__user-meta time')?.textContent ?? null,
         referral: root.querySelector('.order-share-poster__referral strong')?.textContent ?? null,
+        priceLabels: [...root.querySelectorAll('.order-share-poster__prices > div dt')]
+            .map((el) => el.textContent).join('|'),
+        referralLabel: root.querySelector('.order-share-poster__referral > div > span')?.textContent ?? null,
         avatarSrc: srcOf('.order-share-poster__avatar-image, .order-share-poster__avatar img'),
         qrSrc: srcOf('.order-share-poster__referral img'),
         backgroundSrc: bg ? (bg.currentSrc || bg.src) : null,
@@ -546,6 +557,10 @@ async function renderOnPage(session, position, background, posterOptions, option
         entryPrice: position.entryPrice,
         lastPrice: position.lastPrice,
         duration: posterOptions.showHoldingDuration === false ? null : position.duration,
+        priceLabels: position.language === 'en'
+            ? 'Entry price|Last price|Holding duration'
+            : 'Цена входа|Последняя цена|Длительность удержания',
+        referralLabel: position.language === 'en' ? 'Referral code' : 'Реферальный код',
         email: posterOptions.showPersonalInfo === false ? null : position.email,
         time: posterOptions.showPersonalInfo === false ? null : position.time,
         referral: posterOptions.showInviteCode === false ? null : position.referral,
@@ -652,6 +667,10 @@ async function renderOnPage(session, position, background, posterOptions, option
         screenshot: options.screenshot === false ? null : screenshotPath,
         position,
         background: { kind: background.kind, index: background.index, url: background.url },
+        posterLabels: {
+            prices: state.priceLabels.split('|'),
+            referral: state.referralLabel,
+        },
         network: counts,
         networkLog: session.networkLog.slice(),
         reusedBrowser: session.renderCount > 1,

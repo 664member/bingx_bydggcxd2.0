@@ -515,6 +515,10 @@ async function testRender() {
         assert.strictEqual(result.position.email, 'test@example.com');
         assert.strictEqual(result.position.time, '2026-12-02 08:11:06');
         assert.strictEqual(result.position.referral, 'ABC123');
+        assert.deepStrictEqual(result.posterLabels, {
+            prices: ['Entry price', 'Last price', 'Holding duration'],
+            referral: 'Referral code',
+        });
         assert.strictEqual(result.background.kind, 'positive');
         assert.strictEqual(result.background.index, 1);
         assert.strictEqual(result.network.blocked || 0, 0);
@@ -536,6 +540,10 @@ async function testRender() {
         assert.deepStrictEqual(pngDimensions(warm.png), { width: 960, height: 1176 });
         assert.strictEqual(warm.position.pnlText, '+125.00');
         assert.strictEqual(warm.position.roiText, '+25.00%');
+        assert.deepStrictEqual(warm.posterLabels, {
+            prices: ['Цена входа', 'Последняя цена', 'Длительность удержания'],
+            referral: 'Реферальный код',
+        });
         assert.strictEqual(warm.reusedBrowser, true);
         assert.strictEqual(warm.network.blocked || 0, 0);
         console.log(`render warm ok in ${warmMs}ms:`, warm.png);
