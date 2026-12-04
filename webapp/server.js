@@ -13,7 +13,12 @@ const { ProfileStore } = require('../lib/poster-profiles');
 const { resolveImageSource, saveImageBuffer, toStoredPath } = require('../lib/image-assets');
 
 const ROOT = path.resolve(__dirname, '..');
-const config = JSON.parse(fs.readFileSync(path.join(ROOT, 'config', 'webapp.json'), 'utf8'));
+const localConfigPath = path.join(ROOT, 'config', 'webapp.json');
+const exampleConfigPath = path.join(ROOT, 'config', 'webapp.example.json');
+const config = JSON.parse(fs.readFileSync(
+    fs.existsSync(localConfigPath) ? localConfigPath : exampleConfigPath,
+    'utf8',
+));
 const PORT = Number(process.env.WEBAPP_PORT || config.port || 3001);
 const HOST = process.env.WEBAPP_HOST || config.host || '127.0.0.1';
 const MAX_BODY = 24 * 1024 * 1024;
@@ -311,7 +316,11 @@ const server = http.createServer(async (req, res) => {
                 qr: qrPath,
                 lastPosition,
             });
-            const caption = `${escapeHtml(position.displaySymbol)} · ${escapeHtml(position.sideText)} · ${escapeHtml(position.leverage)}\nROI ${escapeHtml(position.roiText)} · PNL ${escapeHtml(position.pnlText)} ${escapeHtml(position.pnlAsset)}`;
+            const caption = [
+                `${escapeHtml(position.displaySymbol)} · ${escapeHtml(position.sideText)} · ${escapeHtml(position.leverage)}`,
+                `ROI ${escapeHtml(position.roiText)} · PNL ${escapeHtml(position.pnlText)} ${escapeHtml(position.pnlAsset)} (без комиссий)`,
+                `Комиссии входа/выхода: ${escapeHtml(position.feesText)} ${escapeHtml(position.pnlAsset)} · оценка после комиссий: ${escapeHtml(position.netPnlText)} ${escapeHtml(position.pnlAsset)}`,
+            ].join('\n');
             await telegram.sendDocument(userId, result.png, {
                 caption,
                 filename: `${position.displaySymbol}-poster.png`,

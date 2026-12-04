@@ -36,8 +36,8 @@ button{width:100%;border:0;border-radius:12px;padding:14px;background:linear-gra
 <div class="field"><label data-i="side">Сторона</label><select name="side"><option value="long">Long</option><option value="short">Short</option></select></div>
 <div class="field"><label data-i="lev">Плечо</label><input name="leverage" value="10x" required></div>
 <div class="field"><label data-i="volume">Объём / маржа, USDT</label><input name="volume" type="number" min="0.000001" step="any" value="1000" required></div>
-<div class="field"><label data-i="entry">Цена входа</label><input name="entryPrice" type="number" min="0.000001" step="any" value="100" required></div>
-<div class="field"><label data-i="last">Последняя цена</label><input name="lastPrice" type="number" min="0.000001" step="any" value="110" required></div>
+<div class="field"><label data-i="entry">Цена входа</label><input name="entryPrice" type="text" inputmode="decimal" value="100" required></div>
+<div class="field"><label data-i="last">Последняя цена</label><input name="lastPrice" type="text" inputmode="decimal" value="110" required></div>
 <div class="field"><label data-i="fee">Комиссия, % за сторону</label><input name="commission" type="number" min="0" step="any" value="0.05" required></div>
 <div class="field"><label data-i="duration">Длительность</label><input name="duration" value="0D 4H 35M 5S"></div>
 <div class="field"><label data-i="background">Фон (1–7/random)</label><input name="backgroundIndex" value="random"></div>
@@ -54,4 +54,4 @@ button{width:100%;border:0;border-radius:12px;padding:14px;background:linear-gra
 <div class="error" id="error" role="alert"></div><button id="submit" data-i="generate">Сгенерировать PNG</button><div class="download" id="download" data-i="download">Постер отправлен вам в личные сообщения бота.</div>
 <p class="hint" data-i="help">Плечо может оканчиваться на x или X. Расчёты выполняются только по числовой части.</p></form></section>
 </div></main>
-<script src="https://telegram.org/js/telegram-web-app.js"></script><script src="/app.js?v=3" defer></script></body></html>
+<script src="https://telegram.org/js/telegram-web-app.js"></script><script src="/app.js?v=5" defer></script></body></html>

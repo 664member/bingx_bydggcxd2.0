@@ -4,7 +4,12 @@ const fs = require('fs');
 const path = require('path');
 
 const root = path.resolve(__dirname, '..');
-const webappConfig = JSON.parse(fs.readFileSync(path.join(root, 'config', 'webapp.json'), 'utf8'));
+const localConfigPath = path.join(root, 'config', 'webapp.json');
+const exampleConfigPath = path.join(root, 'config', 'webapp.example.json');
+const webappConfig = JSON.parse(fs.readFileSync(
+    fs.existsSync(localConfigPath) ? localConfigPath : exampleConfigPath,
+    'utf8',
+));
 const env = {
     ...process.env,
     // Keep the address in the project config so local start-up needs no

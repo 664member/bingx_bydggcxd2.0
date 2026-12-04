@@ -1,13 +1,17 @@
 node_modules/
 README.md
+README.local.md
 # Local credentials and environment
 .env
 .env.*
 !.env.example
 config/telegram.json
+config/webapp.json
+config/*.local.json
 secrets/
 config/*secret*
 fixtures/identity.json
+fixtures/*identity*.json
 
 # Per-user and runtime data
 data/
@@ -17,6 +21,8 @@ npm-debug.log*
 
 # Sensitive browser capture (required at runtime; copy privately to the VPS)
 artifacts/bingx-demo.har
+*.har
+history.txt
 
 # Editor / OS noise
 .DS_Store

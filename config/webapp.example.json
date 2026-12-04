@@ -1,6 +1,4 @@
 {
-  "duckDnsDomain": "bingxgenerator",
-  "duckDnsIp": "87.199.206.242",
   "publicUrl": "https://bingxgenerator.duckdns.org",
   "host": "127.0.0.1",
   "port": 3001

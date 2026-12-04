@@ -2,6 +2,9 @@ const form = document.querySelector('#form');
 const byId = (id) => document.getElementById(id);
 const telegramApp = window.Telegram && window.Telegram.WebApp;
 const initData = telegramApp ? telegramApp.initData : '';
+const draftUserId = String(telegramApp?.initDataUnsafe?.user?.id || 'guest');
+const draftStorageKey = `bingx-poster-draft-v1:${draftUserId}`;
+const draftDatabaseName = 'bingx-poster-drafts';
 const selectedImages = { avatar: '', qr: '' };
 const clearImage = { avatar: false, qr: false };
 
@@ -16,6 +19,119 @@ function value(name) {
 
 function setText(id, text) {
     byId(id).textContent = text;
+}
+
+function saveDraftState() {
+    const fields = {};
+    for (const element of form.elements) {
+        if (!element.name || element.type === 'file') continue;
+        fields[element.name] = element.type === 'checkbox' ? element.checked : element.value;
+    }
+    try {
+        localStorage.setItem(draftStorageKey, JSON.stringify({ fields, clearImage }));
+    } catch (error) {
+        console.warn('Не удалось сохранить черновик WebApp:', error);
+    }
+}
+
+function openDraftDatabase() {
+    return new Promise((resolve, reject) => {
+        if (!window.indexedDB) {
+            reject(new Error('IndexedDB недоступна'));
+            return;
+        }
+        const request = indexedDB.open(draftDatabaseName, 1);
+        request.onupgradeneeded = () => {
+            if (!request.result.objectStoreNames.contains('images')) {
+                request.result.createObjectStore('images');
+            }
+        };
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error || new Error('Не удалось открыть хранилище черновика'));
+    });
+}
+
+async function storeDraftImage(field, dataUrl) {
+    const db = await openDraftDatabase();
+    try {
+        await new Promise((resolve, reject) => {
+            const transaction = db.transaction('images', 'readwrite');
+            transaction.objectStore('images').put(dataUrl, `${draftUserId}:${field}`);
+            transaction.oncomplete = resolve;
+            transaction.onerror = () => reject(transaction.error || new Error('Не удалось сохранить изображение'));
+            transaction.onabort = () => reject(transaction.error || new Error('Сохранение изображения отменено'));
+        });
+    } finally {
+        db.close();
+    }
+}
+
+async function removeDraftImage(field) {
+    const db = await openDraftDatabase();
+    try {
+        await new Promise((resolve, reject) => {
+            const transaction = db.transaction('images', 'readwrite');
+            transaction.objectStore('images').delete(`${draftUserId}:${field}`);
+            transaction.oncomplete = resolve;
+            transaction.onerror = () => reject(transaction.error || new Error('Не удалось удалить изображение черновика'));
+        });
+    } finally {
+        db.close();
+    }
+}
+
+async function readDraftImage(field) {
+    const db = await openDraftDatabase();
+    try {
+        return await new Promise((resolve, reject) => {
+            const transaction = db.transaction('images', 'readonly');
+            const request = transaction.objectStore('images').get(`${draftUserId}:${field}`);
+            request.onsuccess = () => resolve(request.result || '');
+            request.onerror = () => reject(request.error || new Error('Не удалось загрузить изображение черновика'));
+        });
+    } finally {
+        db.close();
+    }
+}
+
+async function restoreDraft() {
+    try {
+        const draft = JSON.parse(localStorage.getItem(draftStorageKey) || 'null');
+        if (draft && draft.fields) {
+            for (const [name, savedValue] of Object.entries(draft.fields)) {
+                const element = form.elements[name];
+                if (!element) continue;
+                if (element.type === 'checkbox') element.checked = Boolean(savedValue);
+                else element.value = String(savedValue ?? '');
+            }
+        }
+        if (draft && draft.clearImage) {
+            clearImage.avatar = Boolean(draft.clearImage.avatar);
+            clearImage.qr = Boolean(draft.clearImage.qr);
+        }
+    } catch (error) {
+        console.warn('Не удалось прочитать черновик WebApp:', error);
+    }
+
+    for (const field of ['avatar', 'qr']) {
+        if (clearImage[field]) continue;
+        try {
+            const dataUrl = await readDraftImage(field);
+            if (dataUrl) {
+                selectedImages[field] = dataUrl;
+                setPreviewImage(field, dataUrl);
+            }
+        } catch (error) {
+            console.warn(`Не удалось восстановить изображение ${field}:`, error);
+        }
+    }
+}
+
+async function clearDraft() {
+    try {
+        localStorage.removeItem(draftStorageKey);
+    } catch {}
+    await Promise.all(['avatar', 'qr'].map((field) => removeDraftImage(field).catch(() => {})));
 }
 
 function validate() {
@@ -71,10 +187,11 @@ function updatePreview() {
     }
 
     const move = side === 'short' ? entry - last : last - entry;
-    const pnl = margin * leverage * (move / entry) - margin * leverage * (commission / 100) * 2;
+    const pnl = margin * leverage * (move / entry);
     const roi = (pnl / margin) * 100;
     const money = new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-    const price = new Intl.NumberFormat('en-US', { maximumFractionDigits: 4 });
+    const price = new Intl.NumberFormat('en-US', { maximumFractionDigits: 20 });
+    const volumeFormat = new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 });
     byId('poster').classList.toggle('loss', roi < 0);
 
     setText('pvSymbol', value('symbol').toUpperCase() || '—');
@@ -90,7 +207,7 @@ function updatePreview() {
     setText('pvEntry', price.format(entry));
     setText('pvLast', price.format(last));
     setText('pvDuration', value('duration') || '—');
-    setText('pvVolume', `${price.format(margin)} USDT`);
+    setText('pvVolume', `${volumeFormat.format(margin)} USDT`);
     setText('pvStatus', value('statusText') || (value('language') === 'en' ? 'Active' : 'Активна'));
     setText('pvEmail', value('email') || '—');
     setText('pvTime', value('time') || '—');
@@ -144,6 +261,10 @@ for (const field of ['avatar', 'qr']) {
             selectedImages[field] = await dataUrlFromFile(file);
             clearImage[field] = false;
             setPreviewImage(field, selectedImages[field]);
+            storeDraftImage(field, selectedImages[field]).catch((error) => {
+                console.warn(`Не удалось сохранить изображение ${field} в черновик:`, error);
+            });
+            saveDraftState();
             byId('error').textContent = '';
         } catch (error) {
             byId('error').textContent = error.message;
@@ -158,10 +279,17 @@ document.querySelectorAll('.clear-image').forEach((button) => {
         clearImage[field] = true;
         byId(field === 'avatar' ? 'avatarFile' : 'qrFile').value = '';
         setPreviewImage(field, '');
+        removeDraftImage(field).catch((error) => {
+            console.warn(`Не удалось удалить изображение ${field} из черновика:`, error);
+        });
+        saveDraftState();
     });
 });
 
-form.addEventListener('input', updatePreview);
+form.addEventListener('input', () => {
+    updatePreview();
+    saveDraftState();
+});
 form.addEventListener('change', (event) => {
     if (event.target.name === 'language') {
         const englishPoster = event.target.value === 'en';
@@ -179,6 +307,12 @@ form.addEventListener('change', (event) => {
         form.elements.showRoi.checked = true;
     }
     updatePreview();
+    saveDraftState();
+});
+
+window.addEventListener('pagehide', saveDraftState);
+document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') saveDraftState();
 });
 
 async function loadSavedAsset(field, exists) {
@@ -198,6 +332,7 @@ async function loadSavedAsset(field, exists) {
 async function restoreLastGeneration() {
     if (!initData) {
         byId('error').textContent = 'Откройте WebApp через кнопку бота в Telegram.';
+        await restoreDraft();
         updatePreview();
         return;
     }
@@ -258,12 +393,15 @@ async function restoreLastGeneration() {
         if (options.personal !== undefined) form.elements.showPersonalInfo.checked = options.personal;
         if (options.ref !== undefined) form.elements.showInviteCode.checked = options.ref;
         if (options.hold !== undefined) form.elements.showHoldingDuration.checked = options.hold;
-        loadSavedAsset('avatar', state.defaults && state.defaults.hasAvatar);
-        loadSavedAsset('qr', state.defaults && state.defaults.hasQr);
+        await Promise.all([
+            loadSavedAsset('avatar', state.defaults && state.defaults.hasAvatar),
+            loadSavedAsset('qr', state.defaults && state.defaults.hasQr),
+        ]);
         byId('error').textContent = '';
     } catch (error) {
         byId('error').textContent = error.message;
     }
+    await restoreDraft();
     updatePreview();
 }
 
@@ -310,6 +448,7 @@ form.addEventListener('submit', async (event) => {
             clearImage[field] = false;
             byId(field === 'avatar' ? 'avatarFile' : 'qrFile').value = '';
         }
+        await clearDraft();
         byId('download').style.display = 'block';
     } catch (error) {
         byId('error').textContent = error.message;

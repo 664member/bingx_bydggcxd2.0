@@ -14,9 +14,12 @@ const { generateShareImage, closeRenderer } = require('../scripts/replay-fully-o
 const ROOT = path.resolve(__dirname, '..');
 const CONFIG_PATH = path.join(ROOT, 'config', 'telegram.json');
 const WEBAPP_CONFIG_PATH = path.join(ROOT, 'config', 'webapp.json');
+const WEBAPP_EXAMPLE_CONFIG_PATH = path.join(ROOT, 'config', 'webapp.example.json');
 const WEBAPP_CONFIG = fs.existsSync(WEBAPP_CONFIG_PATH)
     ? JSON.parse(fs.readFileSync(WEBAPP_CONFIG_PATH, 'utf8'))
-    : {};
+    : (fs.existsSync(WEBAPP_EXAMPLE_CONFIG_PATH)
+        ? JSON.parse(fs.readFileSync(WEBAPP_EXAMPLE_CONFIG_PATH, 'utf8'))
+        : {});
 const WEBAPP_URL = process.env.WEBAPP_PUBLIC_URL !== undefined
     ? process.env.WEBAPP_PUBLIC_URL
     : (WEBAPP_CONFIG.publicUrl || '');
@@ -188,7 +191,8 @@ function quickHelpText() {
         '',
         'Обязательные поля: тикер, сторона, плечо (например <code>20X</code>), цена входа, последняя цена, объём, комиссия, длительность и фон (1–7 или <code>random</code>).',
         'Дополнительно: <code>title=Perp asset=USDT status=Active email=user@example.com time="2026-12-02 08:11:06" ref=ABC123</code>, <code>locale=ru|en</code>, <code>roi=1 pnl=1 personal=1 refshow=1 hold=1</code>.',
-        'ROI и PNL <b>считаются автоматически</b>: плечо умножает прибыль/убыток и комиссию. Суффикс плеча <code>x</code>/<code>X</code> отображается как введён.',
+        'ROI и PNL <b>считаются автоматически</b> как нереализованные показатели BingX, без вычета комиссий. Комиссии за вход и выход показываются отдельно; оценка после них учитывает номинал по каждой цене. Объём — маржа, плечо умножает размер позиции.',
+        'Суффикс плеча <code>x</code>/<code>X</code> отображается как введён.',
         '',
         '<b>Дополнительные поля</b> (в любом месте строки):',
         '<code>title=Бессрочн. asset=USDT status=Активна email=mo***6@gmail.com time="2026-12-02 08:11:06" ref=07PPCZ avatar=&lt;URL&gt; qr=&lt;URL&gt; bg=3</code>',
@@ -501,9 +505,10 @@ function buildPreview(data, profile = new PosterProfile({
             `Последняя: ${esc(normalized.lastPrice)}`,
             `Объём: ${esc(normalized.volumeText)} USDT`,
             `Комиссия: ${esc(normalized.commissionText)} (вход и выход)`,
-            `ROI: <b>${esc(normalized.roiText)}</b>`,
-            `PNL: <b>${esc(normalized.pnlText)} ${esc(normalized.pnlAsset)}</b>`,
-            `В т.ч. комиссия: ${esc(normalized.feesText)} ${esc(normalized.pnlAsset)}`,
+            `ROI без комиссии: <b>${esc(normalized.roiText)}</b>`,
+            `PNL без комиссии: <b>${esc(normalized.pnlText)} ${esc(normalized.pnlAsset)}</b>`,
+            `Комиссии входа и выхода: ${esc(normalized.feesText)} ${esc(normalized.pnlAsset)}`,
+            `Оценка PNL после комиссий: <b>${esc(normalized.netPnlText)} ${esc(normalized.pnlAsset)}</b> (ROI ${esc(normalized.netRoiText)})`,
             `Длительность: ${esc(normalized.duration)}`,
             `Фон: ${normalized.backgroundKind === 'positive' ? 'положительный' : 'отрицательный'} ${background}`,
             `Чекбоксы: ROI ${onOff(options.roi)}, PNL ${onOff(options.pnl)}, личное ${onOff(options.personal)}, рефкод ${onOff(options.ref)}, длительность ${onOff(options.hold)}`,
@@ -627,8 +632,8 @@ async function renderQuick(api, chatId, userId, data, profile) {
             const caption = [
                 '<b>Готово</b>',
                 `${esc(normalized.displaySymbol)} · ${esc(normalized.sideText)} · ${esc(normalized.leverage)} · объём ${esc(normalized.volumeText)} USDT`,
-                `ROI <b>${esc(normalized.roiText)}</b> · PNL <b>${esc(normalized.pnlText)} ${esc(normalized.pnlAsset)}</b>`,
-                `Комиссия ${esc(normalized.commissionText)} · удержано ${esc(normalized.feesText)} ${esc(normalized.pnlAsset)}`,
+                `ROI <b>${esc(normalized.roiText)}</b> · PNL <b>${esc(normalized.pnlText)} ${esc(normalized.pnlAsset)}</b> (без комиссий)`,
+                `Комиссия ${esc(normalized.commissionText)} · вход/выход ${esc(normalized.feesText)} ${esc(normalized.pnlAsset)} · оценка после комиссий ${esc(normalized.netPnlText)} ${esc(normalized.pnlAsset)}`,
                 `Фон: ${result.background.kind === 'positive' ? 'положительный' : 'отрицательный'} #${result.background.index}`,
             ].join('\n');
 

@@ -19,6 +19,7 @@ const { PosterProfile } = require('../lib/poster-profile');
 const { ProfileStore } = require('../lib/poster-profiles');
 const { resolveImageSource, saveImageBuffer, toStoredPath } = require('../lib/image-assets');
 const { parseQuick, buildPreview, handleMessage, mergeQuick } = require('../bot/index');
+const { TelegramApi } = require('../lib/telegram-api');
 
 const ROOT = path.resolve(__dirname, '..');
 const IDENTITY = JSON.parse(fs.readFileSync(path.join(ROOT, 'fixtures', 'identity.json'), 'utf8'));
@@ -46,6 +47,30 @@ function testNumbers() {
     console.log('numbers ok');
 }
 
+async function testTelegramPollingRetry() {
+    const originalFetch = global.fetch;
+    let attempts = 0;
+    global.fetch = async () => {
+        attempts += 1;
+        if (attempts < 3) throw new TypeError('fetch failed');
+        return {
+            ok: true,
+            async json() {
+                return { ok: true, result: [] };
+            },
+        };
+    };
+    try {
+        const api = new TelegramApi('test-token');
+        const updates = await api.getUpdates(0, 0);
+        assert.deepStrictEqual(updates, []);
+        assert.strictEqual(attempts, 3);
+    } finally {
+        global.fetch = originalFetch;
+    }
+    console.log('telegram polling retry ok');
+}
+
 function testPositions() {
     // The user's reference example: 1000 USDT, +10%, 1x, 0% commission => 100.
     const example = normalizePosition({
@@ -57,17 +82,19 @@ function testPositions() {
     assert.strictEqual(example.volume, 1000);
     assert.strictEqual(example.fees, 0);
 
-    // Defaults: 1000 USDT margin and 0.05% per side (entry + exit).
-    // Leverage multiplies position size, so fees are charged on notional.
+    // PNL/ROI match unrealized exchange metrics and exclude fees.
+    // Round-trip fee estimate uses the entry and exit notionals independently.
     const defaults = normalizePosition({
         symbol: 'BTCUSDT', side: 'long', leverage: 1,
         entryPrice: 100, lastPrice: 110,
     }, IDENTITY);
     assert.strictEqual(defaults.volume, DEFAULT_VOLUME);
     assert.strictEqual(defaults.commission, DEFAULT_COMMISSION);
-    assert.strictEqual(defaults.pnlText, '+99.00');
-    assert.strictEqual(defaults.roiText, '+9.90%');
-    assert.strictEqual(defaults.fees, 1);
+    assert.strictEqual(defaults.pnlText, '+100.00');
+    assert.strictEqual(defaults.roiText, '+10.00%');
+    assert.strictEqual(defaults.fees, 1.05);
+    assert.strictEqual(defaults.netPnlText, '+98.95');
+    assert.strictEqual(defaults.netRoiText, '+9.90%');
 
     // Volume is the user's margin. Leverage scales PNL and fees.
     const positive = normalizePosition({
@@ -82,8 +109,10 @@ function testPositions() {
     assert.strictEqual(normalizePosition({ language: 'en' }, IDENTITY).typeLabel, 'Perp');
     assert.strictEqual(positive.margin, 1000);
     assert.strictEqual(positive.notional, 10000);
-    assert.strictEqual(positive.roiText, '+105.00%');
-    assert.strictEqual(positive.pnlText, '+1,050.02');
+    assert.strictEqual(positive.roiText, '+106.00%');
+    assert.strictEqual(positive.pnlText, '+1,060.02');
+    assert.strictEqual(positive.feesText, '+10.53');
+    assert.strictEqual(positive.netPnlText, '+1,049.49');
     assert.strictEqual(positive.entryPrice, '3,125.4');
     assert.strictEqual(positive.backgroundKind, 'positive');
     assert.strictEqual(positive.isPositive, true);
@@ -96,12 +125,33 @@ function testPositions() {
         entryPrice: 58883.3, lastPrice: 59235.6, volume: 1000,
         backgroundIndex: 7,
     }, IDENTITY);
-    assert.strictEqual(negative.roiText, '-6.98%');
-    assert.strictEqual(negative.pnlText, '-69.83');
+    assert.strictEqual(negative.roiText, '-5.98%');
+    assert.strictEqual(negative.pnlText, '-59.83');
+    assert.strictEqual(negative.feesText, '+10.03');
+    assert.strictEqual(negative.netPnlText, '-69.86');
     assert.strictEqual(negative.sideText, 'Шорт');
     assert.strictEqual(negative.backgroundKind, 'negative');
     assert.strictEqual(negative.isPositive, false);
     assert.strictEqual(negative.isLong, false);
+
+    const precisePrice = normalizePosition({
+        side: 'long', leverage: 1,
+        entryPrice: '0.000000001',
+        lastPrice: '0.00000000101',
+        volume: 1000,
+    }, IDENTITY);
+    assert.strictEqual(precisePrice.entryPrice, '0.000000001');
+    assert.strictEqual(precisePrice.lastPrice, '0.00000000101');
+    assert.strictEqual(precisePrice.pnlText, '+10.00');
+    assert.strictEqual(precisePrice.roiText, '+1.00%');
+    const ultraPrecisePrice = normalizePosition({
+        side: 'long', leverage: 1,
+        entryPrice: '0.000000000000000001',
+        lastPrice: '0.00000000000000000101',
+        volume: 1000,
+    }, IDENTITY);
+    assert.strictEqual(ultraPrecisePrice.entryPrice, '0.000000000000000001');
+    assert.strictEqual(ultraPrecisePrice.lastPrice, '0.00000000000000000101');
 
     // margin= is an alias for the user's own funds (same as volume).
     const byMargin = normalizePosition({
@@ -321,8 +371,8 @@ function testBotHelpers() {
     assert.ok(example.text.includes('положительный #2'));
 
     const fallback = buildPreview(parseQuick('BTCUSDT long 1 100 110'), profile);
-    assert.ok(fallback.text.includes('+9.90%'));
-    assert.ok(fallback.text.includes('+99.00 USDT'));
+    assert.ok(fallback.text.includes('+10.00%'));
+    assert.ok(fallback.text.includes('+100.00 USDT'));
 
     const negative = buildPreview(parseQuick('BTCUSDT short 1 100 110 1000 commission=0 bg=7'), profile);
     assert.ok(negative.text.includes('-100.00'));
@@ -457,8 +507,8 @@ async function testRender() {
         assert.ok(result.ok);
         assert.ok(fs.statSync(result.png).size > 10000);
         assert.deepStrictEqual(pngDimensions(result.png), { width: 960, height: 1176 });
-        assert.strictEqual(result.position.roiText, '+14.92%');
-        assert.strictEqual(result.position.pnlText, '+149.24');
+        assert.strictEqual(result.position.roiText, '+15.22%');
+        assert.strictEqual(result.position.pnlText, '+152.24');
         assert.strictEqual(result.position.typeLabel, 'Test title');
         assert.strictEqual(result.position.pnlAsset, 'USDC');
         assert.strictEqual(result.position.statusText, 'Закрыта');
@@ -484,8 +534,8 @@ async function testRender() {
         });
         const warmMs = Date.now() - warmStarted;
         assert.deepStrictEqual(pngDimensions(warm.png), { width: 960, height: 1176 });
-        assert.strictEqual(warm.position.pnlText, '+124.00');
-        assert.strictEqual(warm.position.roiText, '+24.80%');
+        assert.strictEqual(warm.position.pnlText, '+125.00');
+        assert.strictEqual(warm.position.roiText, '+25.00%');
         assert.strictEqual(warm.reusedBrowser, true);
         assert.strictEqual(warm.network.blocked || 0, 0);
         console.log(`render warm ok in ${warmMs}ms:`, warm.png);
@@ -498,7 +548,7 @@ async function testRender() {
             },
             showRoi: false, showPnl: true, screenshot: false, verbose: false,
         });
-        assert.strictEqual(pnlOnly.position.pnlText, '+990.00');
+        assert.strictEqual(pnlOnly.position.pnlText, '+1,000.00');
         const roiOnly = await generateShareImage({
             position: {
                 symbol: 'BTCUSDT', side: 'long', leverage: 10,
@@ -507,7 +557,7 @@ async function testRender() {
             },
             showRoi: true, showPnl: false, screenshot: false, verbose: false,
         });
-        assert.strictEqual(roiOnly.position.roiText, '+99.00%');
+        assert.strictEqual(roiOnly.position.roiText, '+100.00%');
         assert.strictEqual(fs.readdirSync(path.join(ROOT, 'screenshots')).filter((name) => name.endsWith('.png')).length, 2);
     } finally {
         await closeRenderer();
@@ -516,6 +566,7 @@ async function testRender() {
 
 (async () => {
     testNumbers();
+    await testTelegramPollingRetry();
     testPositions();
     testBackgrounds();
     testAdminStore();
