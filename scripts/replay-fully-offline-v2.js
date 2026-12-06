@@ -557,10 +557,14 @@ async function renderOnPage(session, position, background, posterOptions, option
         entryPrice: position.entryPrice,
         lastPrice: position.lastPrice,
         duration: posterOptions.showHoldingDuration === false ? null : position.duration,
-        priceLabels: position.language === 'en'
-            ? 'Entry price|Last price|Holding duration'
-            : 'Цена входа|Последняя цена|Длительность удержания',
-        referralLabel: position.language === 'en' ? 'Referral code' : 'Реферальный код',
+        priceLabels: (position.language === 'en'
+            ? ['Entry price', 'Last price', 'Holding duration']
+            : ['Цена входа', 'Последняя цена', 'Длительность удержания'])
+            .slice(0, posterOptions.showHoldingDuration === false ? 2 : 3)
+            .join('|'),
+        referralLabel: posterOptions.showInviteCode === false
+            ? null
+            : (position.language === 'en' ? 'Referral code' : 'Реферальный код'),
         email: posterOptions.showPersonalInfo === false ? null : position.email,
         time: posterOptions.showPersonalInfo === false ? null : position.time,
         referral: posterOptions.showInviteCode === false ? null : position.referral,

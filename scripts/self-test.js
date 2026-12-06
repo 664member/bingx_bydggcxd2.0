@@ -566,6 +566,22 @@ async function testRender() {
             showRoi: true, showPnl: false, screenshot: false, verbose: false,
         });
         assert.strictEqual(roiOnly.position.roiText, '+100.00%');
+
+        const hiddenOptionalLabels = await generateShareImage({
+            position: {
+                symbol: 'BTCUSDT', side: 'long', leverage: 5,
+                entryPrice: 42646.2, lastPrice: 47642.2, volume: 1000,
+                commission: 0.05, backgroundIndex: 1, language: 'en',
+            },
+            showHoldingDuration: false,
+            showInviteCode: false,
+            screenshot: false,
+            verbose: false,
+        });
+        assert.deepStrictEqual(hiddenOptionalLabels.posterLabels, {
+            prices: ['Entry price', 'Last price'],
+            referral: null,
+        });
         assert.strictEqual(fs.readdirSync(path.join(ROOT, 'screenshots')).filter((name) => name.endsWith('.png')).length, 2);
     } finally {
         await closeRenderer();
