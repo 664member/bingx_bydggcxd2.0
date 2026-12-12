@@ -216,15 +216,23 @@ function testAdminStore() {
     const file = path.join(dir, 'admins.json');
     try {
         const store = new AdminStore({ file, ownerId: 111, seed: [222] });
+        const secondInstance = new AdminStore({ file, ownerId: 111, seed: [222] });
         assert.ok(store.has(111));
         assert.ok(store.has(222));
         store.add(333);
-        assert.ok(store.has(333));
+        assert.ok(secondInstance.has(333), 'other store instance should observe newly added admin');
+        assert.ok(secondInstance.list().includes(333));
         store.remove(222);
-        assert.ok(!store.has(222));
+        assert.ok(!secondInstance.has(222), 'other store instance should observe removed admin');
+        assert.ok(!secondInstance.list().includes(222));
+        secondInstance.add(444);
+        assert.ok(store.has(444), 'store instance should observe admin added by another instance');
+        secondInstance.remove(333);
+        assert.ok(!store.has(333), 'store instance should observe admin removed by another instance');
         assert.throws(() => store.remove(111));
         const reloaded = new AdminStore({ file, ownerId: 111, seed: [222] });
-        assert.ok(reloaded.has(333));
+        assert.ok(reloaded.has(444));
+        assert.ok(!reloaded.has(333));
         assert.ok(!reloaded.has(222), 'removed seed admin should stay removed');
     } finally {
         fs.rmSync(dir, { recursive: true, force: true });
