@@ -217,9 +217,11 @@ function pageEvaluate(position, background, options) {
         if (options.showHoldingDuration !== false) setPrice(2, position.duration);
 
         // 4. Personal info, referral code and the two optional images.
+        // The timestamp is an independently editable poster field; keep it
+        // synchronized even when email/avatar are hidden.
+        setText('.order-share-poster__user-meta time, .order-share-poster__time-only', position.time);
         if (options.showPersonalInfo !== false) {
             setText('.order-share-poster__user-meta strong', position.email);
-            setText('.order-share-poster__user-meta time', position.time);
             setImage('.order-share-poster__avatar-image, .order-share-poster__avatar img', position.avatarDataUrl);
         }
         if (options.showInviteCode !== false) {
@@ -290,7 +292,7 @@ function readPosterState() {
         lastPrice: root.querySelectorAll('.order-share-poster__prices > div')[1]?.querySelector('dd')?.textContent ?? null,
         duration: root.querySelectorAll('.order-share-poster__prices > div')[2]?.querySelector('dd')?.textContent ?? null,
         email: root.querySelector('.order-share-poster__user-meta strong')?.textContent ?? null,
-        time: root.querySelector('.order-share-poster__user-meta time')?.textContent ?? null,
+            time: root.querySelector('.order-share-poster__user-meta time, .order-share-poster__time-only')?.textContent ?? null,
         referral: root.querySelector('.order-share-poster__referral strong')?.textContent ?? null,
         priceLabels: [...root.querySelectorAll('.order-share-poster__prices > div dt')]
             .map((el) => el.textContent).join('|'),
@@ -566,7 +568,7 @@ async function renderOnPage(session, position, background, posterOptions, option
             ? null
             : (position.language === 'en' ? 'Referral code' : 'Реферальный код'),
         email: posterOptions.showPersonalInfo === false ? null : position.email,
-        time: posterOptions.showPersonalInfo === false ? null : position.time,
+        time: position.time,
         referral: posterOptions.showInviteCode === false ? null : position.referral,
         avatarSrc: posterOptions.showPersonalInfo === false ? null : position.avatarDataUrl,
         qrSrc: posterOptions.showInviteCode === false ? null : position.qrDataUrl,

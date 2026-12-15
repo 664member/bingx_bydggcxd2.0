@@ -7,6 +7,7 @@ const draftStorageKey = `bingx-poster-draft-v1:${draftUserId}`;
 const draftDatabaseName = 'bingx-poster-drafts';
 const selectedImages = { avatar: '', qr: '' };
 const clearImage = { avatar: false, qr: false };
+const userEditedFields = new Set();
 
 if (telegramApp) {
     telegramApp.ready();
@@ -101,6 +102,7 @@ async function restoreDraft() {
             for (const [name, savedValue] of Object.entries(draft.fields)) {
                 const element = form.elements[name];
                 if (!element) continue;
+                if (userEditedFields.has(name)) continue;
                 if (element.type === 'checkbox') element.checked = Boolean(savedValue);
                 else element.value = String(savedValue ?? '');
             }
@@ -286,11 +288,13 @@ document.querySelectorAll('.clear-image').forEach((button) => {
     });
 });
 
-form.addEventListener('input', () => {
+form.addEventListener('input', (event) => {
+    if (event.target.name) userEditedFields.add(event.target.name);
     updatePreview();
     saveDraftState();
 });
 form.addEventListener('change', (event) => {
+    if (event.target.name) userEditedFields.add(event.target.name);
     if (event.target.name === 'language') {
         const englishPoster = event.target.value === 'en';
         const title = value('title');
@@ -362,7 +366,8 @@ async function restoreLastGeneration() {
             return Number.isFinite(number) ? number : null;
         };
         const set = (name, savedValue) => {
-            if (savedValue === undefined || savedValue === null || savedValue === '') return;
+            if (userEditedFields.has(name) ||
+                savedValue === undefined || savedValue === null || savedValue === '') return;
             const numericFields = ['entryPrice', 'lastPrice', 'volume', 'commission'];
             if (numericFields.includes(name)) {
                 const number = parseSavedNumber(savedValue);
@@ -426,6 +431,10 @@ form.addEventListener('submit', async (event) => {
             if (!element.name) continue;
             data[element.name] = element.type === 'checkbox' ? element.checked : element.value;
         }
+        // Read this explicitly as well as in the form loop: `time` is a
+        // poster label and must be sent verbatim rather than falling back to
+        // the server's generation time.
+        data.time = form.elements.namedItem('time').value.trim();
         data.clearAvatar = clearImage.avatar;
         data.clearQr = clearImage.qr;
         const response = await fetch('/api/generate', {

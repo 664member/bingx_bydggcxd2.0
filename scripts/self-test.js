@@ -44,6 +44,11 @@ function testNumbers() {
     assert.strictEqual(parseNumber('20x', 'leverage'), 20);
     assert.strictEqual(parseNumber('12.5%', 'roi'), 12.5);
     assert.strictEqual(formatMoscow(new Date('2026-12-02T05:11:06Z')), '2026-12-02 08:11:06');
+    assert.strictEqual(
+        normalizePosition({ time: '2026-12-14 09:41:49' }, IDENTITY).time,
+        '2026-12-14 09:41:49',
+        'poster should display the exact date entered in WebApp',
+    );
     console.log('numbers ok');
 }
 
@@ -580,7 +585,9 @@ async function testRender() {
                 symbol: 'BTCUSDT', side: 'long', leverage: 5,
                 entryPrice: 42646.2, lastPrice: 47642.2, volume: 1000,
                 commission: 0.05, backgroundIndex: 1, language: 'en',
+                time: '2026-12-14 09:41:49',
             },
+            showPersonalInfo: false,
             showHoldingDuration: false,
             showInviteCode: false,
             screenshot: false,
